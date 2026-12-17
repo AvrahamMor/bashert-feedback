@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ספר פרויקט גמר - Bashert Feedback</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Heebo:wght@400;700;900&family=Fira+Code:wght@400;500&display=swap');
+
+    :root {
+      --primary: #1a1a1a;
+      --gold: #d4af37;
+      --gold-dark: #b8972e;
+      --bg-light: #fdfbf7;
+      --card-bg: #ffffff;
+      --text: #2d3748;
+      --text-muted: #718096;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Assistant', 'Segoe UI', Tahoma, sans-serif;
+      color: var(--text);
+      background-color: #f0f2f5;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* סרגל עליון אינטראקטיבי להדפסה */
+    .top-action-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #111827;
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .print-btn {
+      background: var(--gold);
+      color: #111;
+      border: none;
+      padding: 10px 20px;
+      font-weight: 800;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .print-btn:hover {
+      background: #e6c24d;
+      transform: translateY(-1px);
+    }
+
+    /* מבנה העמודים */
+    .book-container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .page {
+      padding: 50px 60px;
+      position: relative;
+    }
+
+    .page-break {
+      page-break-after: always;
+      border-bottom: 2px dashed #edf2f7;
+    }
+
+    /* עמוד שער יוקרתי */
+    .cover-page {
+      min-height: 1000px;
+      display: flex;
+      flex-col;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      padding: 80px 60px;
+      background: radial-gradient(circle at center, #ffffff 0%, #faf8f5 100%);
+      border: 1px solid #ebd9a2;
+    }
+    .cover-header {
+      font-family: 'Heebo', sans-serif;
+    }
+    .cover-college {
+      font-size: 28px;
+      font-weight: 900;
+      color: #111;
+      letter-spacing: 1px;
+    }
+    .cover-subcollege {
+      font-size: 20px;
+      color: #4a5568;
+      margin-top: 5px;
+    }
+    .cover-track {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-dark);
+      margin-top: 15px;
+    }
+    .cover-main-badge {
+      margin: 50px auto;
+      width: 140px;
+      height: 140px;
+      background: #1a1a1a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 35px rgba(212,175,55,0.35);
+      border: 4px solid var(--gold);
+    }
+    .cover-main-badge img {
+      width: 90px;
+      filter: drop-shadow(0 2px 8px rgba(212,175,55,0.4));
+    }
+    .cover-title {
+      font-size: 34px;
+      font-weight: 900;
+      font-family: 'Heebo', sans-serif;
+      color: #1a1a1a;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+    .cover-subtitle {
+      font-size: 19px;
+      color: #718096;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+    .cover-footer {
+      border-top: 2px solid #ebd9a2;
+      padding-top: 25px;
+      display: flex;
+      justify-content: space-between;
+      text-align: right;
+      font-size: 16px;
+      color: #2d3748;
+    }
+
+    /* כותרות ועיצוב תוכן */
+    h1, h2, h3, h4 {
+      font-family: 'Heebo', sans-serif;
+      color: #1a202c;
+    }
+    h1.section-title {
+      font-size: 26px;
+      border-bottom: 3px solid var(--gold);
+      padding-bottom: 8px;
+      margin-top: 30px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2.subsection-title {
+      font-size: 20px;
+      color: #2d3748;
+      margin-top: 25px;
+      margin-bottom: 12px;
+      border-right: 4px solid var(--gold);
+      padding-right: 12px;
+    }
+    h3 {
+      font-size: 17px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+    p {
+      margin-bottom: 14px;
+      text-align: justify;
+    }
+
+    /* טבלאות */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #cbd5e0;
+      padding: 10px 14px;
+      text-align: right;
+    }
+    th {
+      background-color: #f7fafc;
+      font-weight: 700;
+      color: #2d3748;
+    }
+    tr:nth-child(even) td {
+      background-color: #fafbfc;
+    }
+
+    /* כרטיסי מידע והדגשות */
+    .info-card {
+      background: #fdfbf7;
+      border: 1px solid #ebd9a2;
+      border-right: 5px solid var(--gold);
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-gold { background: rgba(212, 175, 55, 0.2); color: #8c7322; }
+    .badge-dark { background: #1a1a1a; color: var(--gold); }
+    .badge-green { background: #e6fffa; color: #234e52; }
+
+    /* בלוקי קוד */
+    pre {
+      background: #1a1a1a;
+      color: #f7fafc;
+      padding: 18px;
+      border-radius: 8px;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      overflow-x: auto;
+      margin: 15px 0 25px 0;
+      border: 1px solid #333;
+    }
+    code {
+      font-family: 'Fira Code', monospace;
+      background: #edf2f7;
+      color: #b83280;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    pre code {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0;
+    }
+
+    /* מסכים ותמונות */
+    .screen-showcase {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 25px 0;
+      text-align: center;
+    }
+    .screen-img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+      margin: 12px 0;
+      border: 1px solid #cbd5e0;
+    }
+    .screen-caption {
+      font-size: 13px;
+      color: #718096;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* חתימות מהט */
+    .signatures-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 40px;
+      padding-top: 20px;
+    }
+    .sig-box {
+      text-align: center;
+      width: 30%;
+      border-top: 1px solid #2d3748;
+      padding-top: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* הדפסה וייצוא ל-PDF */
+    @media print {
+      body {
+        background: #fff;
+        font-size: 13pt;
+        color: #000;
+      }
+      .top-action-bar {
+        display: none !important;
+      }
+      .book-container {
+        box-shadow: none;
+        margin: 0;
+        max-width: 100%;
+        border-radius: 0;
+      }
+      .page {
+        padding: 0;
+        min-height: auto;
+      }
+      .page-break {
+        page-break-after: always;
+        break-after: page;
+        border: none;
+      }
+      .cover-page {
+        min-height: 95vh;
+        border: none;
+        padding: 40px 20px;
+      }
+      pre {
+        border: 1px solid #999;
+        white-space: pre-wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- סרגל כלים עליון -->
+  <div class="top-action-bar">
+    <div>
+      <strong>ספר פרויקט גמר הנדסאי תוכנה (מה"ט)</strong> &nbsp;|&nbsp; 
+      <span style="color: var(--gold);">Bashert Feedback</span>
+    </div>
+    <button class="print-btn" onclick="window.print()">
+      🖨️ הדפסה / שמירה כ-PDF (Ctrl+P)
+    </button>
+  </div>
+
+  <div class="book-container">
+
+    <!-- ==================== עמוד שער ==================== -->
+    <div class="page cover-page page-break">
+      <div class="cover-header">
+        <div class="cover-college">מכללת תל חי</div>
+        <div class="cover-subcollege">המכללה הטכנולוגית</div>
+        <div class="cover-track">מגמה: הנדסת תוכנה</div>
+      </div>
+
+      <div style="margin: 30px 0;">
+        <div class="cover-main-badge">
+          <img src="frontend/src/assets/logo.png" alt="Bashert Logo">
+        </div>
+        <div class="cover-title">
+          Bashert Feedback
+        </div>
+        <div style="font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 8px;">
+          מערכת חכמה לניהול משובים, ניתוב ביקורות ואנליטיקה עסקית
+        </div>
+        <div class="cover-subtitle">
+          אפליקציית Web משולבת מנגנון סינון ביקורות חכם (Smart Review Funnel), לוח בקרה חי (Live Dashboard) ומסד נתונים בענן עבור מעשנת הבשרים "באשערט" צפת
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        <div>
+          <strong>מגיש הפרויקט:</strong> אברהם (מור) צדוק<br>
+          <strong>ת.ז:</strong> 307910208
+        </div>
+        <div style="text-align: left;">
+          <strong>מנחה הפרויקט:</strong> שחר אנגל<br>
+          <strong>תאריך:</strong> פברואר 2026 / מה"ט
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== טופס הצעה לפרויקט גמר מה"ט ==================== -->
+    <div class="page page-break">
+      <div style="text-align: center; margin-bottom: 25px;">
+        <h2 style="font-size: 22px; font-weight: 900;">הצעה לפרויקט גמר – מה"ט</h2>
+        <p style="color: #718096; font-size: 13px;">יחידת הפרויקטים – המכון הממשלתי להכשרה טכנולוגית</p>
+      </div>
+
+      <h3 style="margin-bottom: 8px;">א. פרטי הסטודנט</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>שם הסטודנט</th>
+            <th>ת.ז. (9 ספרות)</th>
+            <th>כתובת</th>
+            <th>טלפון נייד</th>
+            <th>תאריך סיום לימודים</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>מור צדוק (אברהם)</strong></td>
+            <td>307910208</td>
+            <td>הרי יהודה 18</td>
+            <td>050-2241114</td>
+            <td>21.6.2026</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top: 10px;">
+        <strong>שם המכללה:</strong> מכללת תל-חי &nbsp;&nbsp;|&nbsp;&nbsp; 
+        <strong>מסלול ההכשרה:</strong> הנדסאים &nbsp;&nbsp;|&nbsp;&nbsp; 
+        <strong>מגמת לימוד:</strong> הנדסאי תוכנה<br>
+        <strong>מקום ביצוע הפרויקט:</strong> מכללת תל-חי / מעשנת הבשרים "באשערט" צפת
+      </p>
+
+      <h3 style="margin-top: 25px; margin-bottom: 8px;">ב. פרטי המנחה האישי</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>שם המנחה</th>
+            <th>כתובת</th>
+            <th>טלפון נייד</th>
+            <th>תואר אקדמי</th>
+            <th>מקום עבודה / תפקיד</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>שחר אנגל</strong></td>
+            <td>מנחם ארבר 14, תל אביב</td>
+            <td>054-5896325</td>
+            <td>תואר ראשון במדעי המחשב</td>
+            <td>מרצה במכללת תל-חי</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="signatures-row">
+        <div class="sig-box">חתימת הסטודנט</div>
+        <div class="sig-box">חתימת המנחה האישי</div>
+        <div class="sig-box">חתימת הגורם המקצועי מה"ט</div>
+      </div>
+    </div>
+
+    <!-- ==================== סעיפים 1 עד 4: רקע ומטרות ==================== -->
+    <div class="page page-break">
+      <h1 class="section-title">1. שם הפרויקט</h1>
+      <p>
+        <strong>Bashert Feedback – Smart Review Funnel & Customer Intelligence System</strong><br>
+        מערכת אינטרנטית אינטראקטיבית לניהול חוויית לקוח, ניתוב ביקורות סועדים להעלאת הדירוג בגוגל, ולוח בקרה ניהולי המציג ניתוח אנליטי וסטטיסטי בזמן אמת.
+      </p>
+
+      <h1 class="section-title">2. רקע ומטרות המערכת</h1>
+      
+      <h2 class="subsection-title">2.1 תיאור ורקע כללי</h2>
+      <p>
+        בעולם ההסעדה המודרני, המוניטין הדיגיטלי הוא הנכס היקר ביותר של כל מסעדה. מרבית הלקוחות בוחרים היכן לסעוד על בסיס הדירוג ב-<strong>Google Reviews</strong>. ביקורת שלילית פומבית בודדת עלולה לגרום לעסק נזק כספי של אלפי שקלים ולהרתיע לקוחות רבים.
+      </p>
+      <p>
+        מסעדת <strong>"באשערט" (Bashert Elite Smokehouse)</strong> היא מעשנת בשרים יוקרתית בצפת המשרתת מאות לקוחות מדי שבוע. הפרויקט נועד להעניק לעסק שליטה מלאה בחוויית הסועד דרך שני ממשקים ייעודיים:
+      </p>
+      
+      <div class="info-card">
+        <strong>1. ממשק לקוח חכם (Customer View):</strong>
+        <p style="margin-top: 5px; margin-bottom: 0;">
+          נגיש בסריקת קוד QR מהשולחן. הלקוח מדרג בכוכבים (1 עד 5):<br>
+          • <strong>דירוג חיובי (4 או 5 כוכבים):</strong> הלקוח מועבר אוטומטית לדף הביקורות של המסעדה בגוגל, כדי לחזק את הדירוג הציבורי של העסק.<br>
+          • <strong>דירוג שלילי (1 עד 3 כוכבים):</strong> הלקוח <em>אינו</em> מועבר לגוגל, אלא נפתח לו טופס משוב פנימי דיסקרטי שבו הוא מציין את נושא התלונה (שירות, אוכל, ניקיון, אחר) עם שם וטלפון לחזרה.
+        </p>
+      </div>
+
+      <div class="info-card">
+        <strong>2. לוח בקרה מנהל (Admin Dashboard):</strong>
+        <p style="margin-top: 5px; margin-bottom: 0;">
+          מערכת ניהול מוגנת בסיסמה המציגה נתונים חיים המתעדכנים אוטומטית ברקע כל 5 שניות. הלוח כולל מדדי KPI מרכזיים, תרשימים גרפיים (חלוקת תלונות, התפלגות כוכבים, מגמת שינוי), תקציר מהיר ורשימת משובים מפורטת עם יכולת מחיקה למשובים שטופלו.
+        </p>
+      </div>
+
+      <h2 class="subsection-title">2.2 מטרות המערכת</h2>
+      <ul style="margin-right: 25px; margin-bottom: 15px;">
+        <li><strong>הגדלת כמות הביקורות החיוביות ברשת:</strong> ניצול רגעי שביעות הרצון המיידיים של הסועד להשארת ביקורת מפרגנת בגוגל.</li>
+        <li><strong>בלימת ביקורות שליליות ברשת (Damage Control):</strong> מתן מענה פנימי מהיר ללקוח מאוכזב לפני שהוא מפרסם פוסט זועם ברשתות.</li>
+        <li><strong>ייעול השירות וטיפול מידי בבעיות:</strong> המנהל מקבל את הטלפון ופרטי התלונה מיד ויכול לגשת לשולחן או לחייג ללקוח עוד באותו ערב.</li>
+        <li><strong>הפקת תובנות עסקיות מבוססות נתונים:</strong> זיהוי קטגוריות בעייתיות (אוכל/שירות/ניקיון) לשם הדרכת עובדים ושיפור איכות המנות.</li>
+      </ul>
+
+      <h1 class="section-title">3. סקירת מצב קיים בשוק והבעיות הקיימות</h1>
+      <p>
+        בבדיקה שערכנו בענף המסעדנות, קיימות כיום שתי חלופות מקובלות, ולשתיהן חסרונות משמעותיים:
+      </p>
+      <ul style="margin-right: 25px;">
+        <li><strong>חוסר מעורבות יזום:</strong> המסעדה ממתינה שהלקוח יכתוב ביקורת ביוזמתו. בפועל, לקוחות מרוצים נוטים לשתוק, בעוד לקוחות מאוכזבים ממהרים לנקום בדירוג של 1 כוכב בגוגל.</li>
+        <li><strong>מערכות משוב ו-CRM ארגוניות כבדות:</strong> מערכות מורכבות ויקרות שאינן מותאמות לקצב המהיר של מסעדה (דורשות הקלדת אימייל, סיסמאות או מילוי סקרים ארוכים של 20 שאלות שהלקוח נוטש תוך שניות).</li>
+      </ul>
+
+      <h1 class="section-title">4. מה הפרויקט מחדש ומשפר</h1>
+      <p>
+        הפרויקט מביא חדשנות תפעולית באמצעות <strong>משפך סינון דינמי (Review Funnel)</strong>: תהליך הדירוג אורך 5 שניות בלבד, מותאם באופן אבסולוטי לסריקת קוד QR במובייל, ומספק לבעל העסק תמונת מצב חיה ללא צורך בהתקנת אפליקציות כבדות מה-AppStore.
+      </p>
+    </div>
+
+    <!-- ==================== סעיפים 5 עד 7: דרישות, בעיות וטכנולוגיות ==================== -->
+    <div class="page page-break">
+      <h1 class="section-title">5. דרישות מערכת ופונקציונליות</h1>
+      
+      <h2 class="subsection-title">5.1 דרישות מערכת (Non-Functional)</h2>
+      <p>
+        • <strong>סביבת רשת וענן:</strong> האפליקציה פועלת ברשת האינטרנט ללא צורך בהתקנה. השרת מתארח ב-Render, הפרונטאנד ב-Vercel ומסד הנתונים בענן Google Firebase Firestore.<br>
+        • <strong>ביצועים וזמני תגובה:</strong> ממשק הלקוח נטען בפחות מ-1.5 שניות, וזמן שליחת משוב קצר מ-300ms.<br>
+        • <strong>רספונסיביות מלאה:</strong> התאמה אופטימלית למסכי סמארטפון (Mobile First) עבור הלקוחות, ותמיכה במסכי מחשב רחבים עבור מנהל המשמרת.
+      </p>
+
+      <h2 class="subsection-title">5.2 דרישות פונקציונליות</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>משתמש</th>
+            <th>דרישה פונקציונלית</th>
+            <th>פירוט ומימוש</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>לקוח</strong></td>
+            <td>דירוג כוכבים מהיר</td>
+            <td>בחירת 1 עד 5 כוכבים בלחיצה עם אפקט ויזואלי.</td>
+          </tr>
+          <tr>
+            <td><strong>לקוח</strong></td>
+            <td>הפניה לגוגל</td>
+            <td>אם הדירוג 4 או 5, הפניה מיידית לדף הביקורות של באשערט.</td>
+          </tr>
+          <tr>
+            <td><strong>לקוח</strong></td>
+            <td>טופס משוב דיסקרטי</td>
+            <td>אם הדירוג 1 עד 3, פתיחת טופס עם בחירת נושא, שם, טלפון והערה.</td>
+          </tr>
+          <tr>
+            <td><strong>מנהל</strong></td>
+            <td>אימות ובקרת גישה</td>
+            <td>כניסה באמצעות סיסמה מאובטחת, שמירת סשן ואימות Headers.</td>
+          </tr>
+          <tr>
+            <td><strong>מנהל</strong></td>
+            <td>צפייה במדדים ובגרפים</td>
+            <td>תרשימי עוגה, עמודות וקו מגמה של Recharts עם עדכון חי כל 5 שניות.</td>
+          </tr>
+          <tr>
+            <td><strong>מנהל</strong></td>
+            <td>מחיקת משוב שטופל</td>
+            <td>כפתור 🗑️ להסרת משוב שלילי שטופל ישירות מ-Firestore.</td>
+          </tr>
+          <tr>
+            <td><strong>מנהל</strong></td>
+            <td>החלפת מצב תצוגה</td>
+            <td>מעבר מיידי בלחיצה בין Dark Mode ל-Light Mode.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h1 class="section-title">6. בעיות צפויות במהלך הפיתוח ופתרונות</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>סוג הבעיה</th>
+            <th>תיאור הסיכון</th>
+            <th>הפתרון ההנדסי שיושם</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>אבטחת גישה ל-API</strong></td>
+            <td>פניות לא מורשות לשליפת תלונות</td>
+            <td>Middleware ייעודי (<code>authenticateAdmin</code>) שבודק כותרת <code>x-admin-password</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>אבטחת מפתח ענן</strong></td>
+            <td>גניבת מפתחות Firebase</td>
+            <td>האישורים והמפתח הפרטי מאוחסנים בשרת ה-Node.js בלבד ולעולם אינם חשופים לדפדפן.</td>
+          </tr>
+          <tr>
+            <td><strong>הזרקות וחיטוי קלט</strong></td>
+            <td>קריסת שרת או קלט זדוני</td>
+            <td>סינון קלט ב-Regex בצד הלקוח (הסרת ספרות משם, אותיות מטלפון) והמרת טיפוסים בשרת.</td>
+          </tr>
+          <tr>
+            <td><strong>חסימות דפדפן (CORS)</strong></td>
+            <td>חסימת קריאות חוצות דומיינים</td>
+            <td>הגדרת ספריית <code>cors</code> בשרת Express.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h1 class="section-title">7. פתרון טכנולוגי נבחר</h1>
+      <p>
+        המערכת מיישמת ארכיטקטורת שלוש-שכבות מודרנית (3-Tier Architecture):
+      </p>
+      <ul style="margin-right: 25px;">
+        <li><strong>Client (Frontend):</strong> מבוסס <strong>React 19 + Vite + Tailwind CSS 4 + Recharts</strong>. קל, מהיר ומגיב מיידית.</li>
+        <li><strong>Server (Backend):</strong> שרת <strong>Node.js + Express 5</strong> קל משקל המספק RESTful API.</li>
+        <li><strong>Database:</strong> מסד נתונים NoSQL בענן של <strong>Google Firebase Firestore</strong> המספק אמינות וזמינות מקסימלית.</li>
+      </ul>
+    </div>
+
+    <!-- ==================== סעיפים 8 עד 11: מבני נתונים, תרשימים ואבטחה ==================== -->
+    <div class="page page-break">
+      <h1 class="section-title">8. שימוש במבני נתונים וארגון מסד הנתונים</h1>
+      <p>
+        מסד הנתונים Firestore מנהל קולקשן (אוסף) בשם <code>feedbacks</code>. כל משוב נשמר כמסמך JSON עצמאי:
+      </p>
+
+      <pre><code>{
+  "id": "doc_id_generated_by_firebase",
+  "name": "ישראל ישראלי",
+  "phone": "0501234567",
+  "issue": "אוכל",
+  "rating": 2,
+  "comment": "הבשר הגיע מעט קר לשולחן",
+  "date": "12.11.2026, 19:42:10",
+  "createdAt": "2026-11-12T17:42:10.512Z"
+}</code></pre>
+
+      <h1 class="section-title">9. תרשימי מערכת מרכזיים</h1>
+      
+      <h2 class="subsection-title">9.1 תרשים Use Case (מקרי שימוש)</h2>
+      <div class="info-card">
+        <strong>תרשים מקרי שימוש עיקריים:</strong><br>
+        • <strong>לקוח:</strong> סריקת קוד QR ⟵ דירוג כוכבים ⟵ [אם 4-5] כתיבת ביקורת בגוגל ⟵ [אם 1-3] מילוי טופס תלונה להנהלה.<br>
+        • <strong>מנהל:</strong> התחברות עם סיסמה ⟵ צפייה במדדים ובגרפים ⟵ ניתוח מגמות ⟵ מחיקת משוב שטופל ⟵ שינוי ערכת נושא.
+      </div>
+
+      <h2 class="subsection-title">9.2 תרשים רצף (Sequence Diagram)</h2>
+      <div class="info-card" style="font-family: monospace; font-size: 13px; line-height: 1.6;">
+        לקוח ──(1) דירוג 2 כוכבים──> Client App<br>
+        Client App ──(2) פתיחת טופס פנימי──> לקוח<br>
+        לקוח ──(3) מילוי שם, טלפון והערה──> Client App<br>
+        Client App ──(4) POST /api/feedbacks──> שרת Express<br>
+        שרת Express ──(5) שמירת מסמך──> Google Firestore<br>
+        Google Firestore ──(6) אישור מזהה ID──> שרת Express<br>
+        שרת Express ──(7) קוד 201 נוצר בהצלחה──> Client App ──(8) הודעת תודה<br><br>
+        [ברקע במסך מנהל] שרת Express ──(כל 5 שניות)──> GET /api/admin/stats ──> עדכון חי של הגרפים!
+      </div>
+
+      <h1 class="section-title">10. המרכיב האלגוריתמי והחישובי</h1>
+      <p>
+        <strong>1. אלגוריתם סינון וניתוב הביקורות (Review Funnel):</strong><br>
+        על פי ערך הדירוג $R$: עבור $R \ge 4$ מתבצע ניווט מיידי ל-Google Reviews. עבור $R < 4$ נפתח טופס המשוב הפנימי.<br>
+        <strong>2. חישוב סטטיסטיקות ואנליטיקות בשרת:</strong><br>
+        חישוב ממוצע הדירוגים המדויק, חישוב אחוז שביעות הרצון (משובים של 4–5 כוכבים מסך כל המשובים), ופילוח שכיחות התקלות לפי נושא (שירות / אוכל / ניקיון / אחר).
+      </p>
+
+      <h1 class="section-title">11. אבטחת מידע</h1>
+      <p>
+        • <strong>בקרת גישה (Access Control):</strong> סיסמת המנהל נבדקת בשרת באמצעות Header מאובטח <code>x-admin-password</code>.<br>
+        • <strong>מניעת NoSQL Injection:</strong> שימוש ב-Firebase SDK המבצע Parameterization מלא.<br>
+        • <strong>מניעת XSS:</strong> רינדור נתונים בטוח ע"י מנוע ה-JSX של React וחיטוי קלט טלפון ושם.
+      </p>
+    </div>
+
+    <!-- ==================== פרק א' ו-ב': פירוט התוכנה ומסד הנתונים ==================== -->
+    <div class="page page-break">
+      <h1 class="section-title">פרק א' – פירוט התוכנה והממשקים</h1>
+      <p>
+        המערכת מחולקת לשני ממשקים עיקריים הפועלים בסנכרון מלא:
+      </p>
+      <h2 class="subsection-title">1. ממשק לקוח חדר האוכל / שולחן הסועד</h2>
+      <p>
+        דף מותאם מובייל בעל מיתוג יוקרתי של המסעדה ("Bashert Elite Smokehouse"), המציג דירוג כוכבים אינטראקטיבי. הממשק מונע מלקוחות מאוכזבים להגיע ישירות לגוגל ומנתב אותם לטופס דיסקרטי ומהיר.
+      </p>
+      
+      <h2 class="subsection-title">2. ממשק לוח הבקרה למנהל (Admin Dashboard)</h2>
+      <p>
+        מערכת שליטה מרכזית המרכזת את כל המידע העסקי:
+        • כרטיסי KPI המציגים כמות משובים, ממוצע דירוג, אחוז שביעות רצון ונושא בעייתי מוביל.<br>
+        • תרשימי Recharts מתקדמים.<br>
+        • רשימת ביקורות חיות עם שמות, מספרי טלפון והערות.<br>
+        • אפשרות למחיקת משובים ישנים שטופלו על מנת לנקות את הלוח.
+      </p>
+
+      <h1 class="section-title">פרק ב' – מסד הנתונים (Firebase Firestore)</h1>
+      <p>
+        בפרויקט נבחר מסד הנתונים בענן <strong>Google Firebase Firestore</strong>. זהו מסד נתונים NoSQL המוביל בעולם לאפליקציות Web וענן.
+      </p>
+      <div class="info-card">
+        <strong>מדוע נבחר Firestore ולא מסד SQL מסורתי?</strong><br>
+        1. <strong>מבנה מסמכים גמיש (Document-Oriented):</strong> כל משוב הוא אובייקט JSON עצמאי ללא צורך בסכמות קשיחות וטבלאות מקשרות.<br>
+        2. <strong>מהירות שליפה ומיון:</strong> תמיכה מובנית במיון מהיר לפי חותמת זמן (<code>orderBy('createdAt', 'desc')</code>).<br>
+        3. <strong>שרידות וגיבויים אוטומטיים:</strong> הנתונים מגובים ומאובטחים בענן של Google ללא צורך בתחזוקת שרת פיזי.
+      </div>
+    </div>
+
+    <!-- ==================== פרק ג': פירוט מסכים וחלונות ==================== -->
+    <div class="page page-break">
+      <h1 class="section-title">פרק ג' – פירוט מסכים וחלונות (GUI)</h1>
+
+      <div class="screen-showcase">
+        <h3 style="margin-top: 0;">1. עמוד כניסה וסריקת QR (עמוד הלקוח)</h3>
+        <img src="qr-code.png" alt="QR Code" style="width: 140px; margin: 10px auto; display: block; border: 4px solid var(--gold); border-radius: 8px;">
+        <p class="screen-caption">קוד ה-QR המודפס בשולחנות המסעדה ובחשבוניות ומפנה ישירות לאפליקציה</p>
+      </div>
+
+      <div class="screen-showcase">
+        <h3 style="margin-top: 0;">2. מסך דירוג כוכבים והפניה לגוגל</h3>
+        <div style="background: #1a1a1a; color: #fff; padding: 25px; border-radius: 12px; max-width: 500px; margin: 0 auto; border: 1px solid var(--gold);">
+          <div style="font-size: 26px; font-serif; color: var(--gold); font-style: italic;">Bashert</div>
+          <div style="font-size: 11px; letter-spacing: 2px; color: var(--gold); opacity: 0.7; margin-bottom: 20px;">ELITE SMOKEHOUSE</div>
+          <h2 style="color: #fff; font-size: 24px; margin-bottom: 15px;">איך היה בבאשערט?</h2>
+          <div style="font-size: 38px; color: var(--gold);">⭐ ⭐ ⭐ ⭐ ⭐</div>
+        </div>
+        <p class="screen-caption">בדירוג 4 או 5 כוכבים הלקוח מופנה תוך 500ms לדף הביקורות של באשערט בגוגל</p>
+      </div>
+
+      <div class="screen-showcase">
+        <h3 style="margin-top: 0;">3. טופס משוב דיסקרטי להנהלה (בדירוג 1–3 כוכבים)</h3>
+        <div style="background: #fff; color: #333; padding: 20px; border-radius: 12px; max-width: 500px; margin: 0 auto; border: 1px solid #e2e8f0; text-align: right;">
+          <h4 style="color: #111; font-size: 18px; border-right: 4px solid var(--gold); padding-right: 8px;">נשמח לשמוע מה קרה</h4>
+          <p style="font-size: 13px; color: #718096; margin-bottom: 15px;">אנחנו לוקחים כל משוב ברצינות</p>
+          <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <input type="text" placeholder="שם מלא (אותיות בלבד)" style="width: 50%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px;" readonly value="ישראל ישראלי">
+            <input type="text" placeholder="טלפון" style="width: 50%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px;" readonly value="050-1234567">
+          </div>
+          <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+            <span class="badge badge-dark">אוכל</span>
+            <span class="badge badge-gold">שירות</span>
+            <span class="badge badge-gold">ניקיון</span>
+            <span class="badge badge-gold">אחר</span>
+          </div>
+          <textarea style="width: 100%; height: 60px; border: 1px solid #cbd5e0; border-radius: 6px; padding: 8px; font-size: 12px;" readonly>הבשר הגיע מעט קר לשולחן, נשמח שתבדקו זאת.</textarea>
+        </div>
+        <p class="screen-caption">טופס דיסקרטי עם חיטוי קלט המאפשר ללקוח לפרוק את תסכולו ישירות מול המנהל</p>
+      </div>
+
+      <div class="screen-showcase">
+        <h3 style="margin-top: 0;">4. לוח בקרה ראשי למנהל (Admin Dashboard)</h3>
+        <div style="background: #0b0b0f; color: #fff; padding: 20px; border-radius: 12px; text-align: right;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 15px;">
+            <div style="font-size: 18px; font-weight: 900; color: #fff;">Bashert Admin Dashboard</div>
+            <span class="badge badge-gold">מתעדכן חי כל 5 שניות</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 15px;">
+            <div style="background: #16161f; padding: 12px; border-radius: 8px; text-align: center;">
+              <div style="font-size: 11px; color: #a0aec0;">משובים</div>
+              <div style="font-size: 22px; font-weight: 900; color: #38bdf8;">142</div>
+            </div>
+            <div style="background: #16161f; padding: 12px; border-radius: 8px; text-align: center;">
+              <div style="font-size: 11px; color: #a0aec0;">דירוג ממוצע</div>
+              <div style="font-size: 22px; font-weight: 900; color: #fbbf24;">4.6★</div>
+            </div>
+            <div style="background: #16161f; padding: 12px; border-radius: 8px; text-align: center;">
+              <div style="font-size: 11px; color: #a0aec0;">חיוביות</div>
+              <div style="font-size: 22px; font-weight: 900; color: #34d399;">88%</div>
+            </div>
+            <div style="background: #16161f; padding: 12px; border-radius: 8px; text-align: center;">
+              <div style="font-size: 11px; color: #a0aec0;">נושא לשיפור</div>
+              <div style="font-size: 20px; font-weight: 900; color: #e879f9;">שירות</div>
+            </div>
+          </div>
+        </div>
+        <p class="screen-caption">תצוגת מסך המנהל הכוללת מדדי KPI וניתוח סטטיסטי חי</p>
+      </div>
+    </div>
+
+    <!-- ==================== פרק ד': קטעי קוד נבחרים ==================== -->
+    <div class="page page-break">
+      <h1 class="section-title">פרק ד' – קטעי קוד נבחרים והסבר טכני</h1>
+
+      <h3>1. פונקציית ניתוב ביקורת חכמה (צד לקוח – React):</h3>
+      <p>
+        פונקציה זו בוחנת את דירוג הכוכבים שנלחץ. אם הדירוג הוא 4 או 5, מופעל ניווט מיידי לדף גוגל. אחרת, נפתח טופס המשוב הפנימי:
+      </p>
+      <pre><code>// פונקציית ניתוב ביקורת חכמה: חיובי לגוגל, שלילי להנהלה
+const handleRating = (rate) => {
+  setRating(rate); // עדכון מספר הכוכבים ב-State
+  setTimeout(() => {
+    if (rate >= 4) {
+      // דירוג 4 או 5 עובר ישירות לגוגל ביקורות
+      window.location.href = GOOGLE_REVIEWS_URL;
+    } else {
+      // דירוג 1-3 פותח טופס פנימי לטיפול מיידי
+      setShowFeedback(true);
+    }
+  }, 500); // השהייה קלה של חצי שניה לאנימציה
+};</code></pre>
+
+      <h3>2. Middleware לאימות מנהל מאובטח (צד שרת – Node.js Express):</h3>
+      <p>
+        פונקציה זו רצה לפני כל פנייה לנתיבי המנהל ומוודאת שקיים Header תקין בשם <code>x-admin-password</code>:
+      </p>
+      <pre><code>// Middleware לבדיקת אבטחה של בקשות מנהל לפי כותרת x-admin-password
+const authenticateAdmin = (req, res, next) => {
+  if (req.headers['x-admin-password'] === ADMIN_PASSWORD) {
+    next(); // הסיסמה תואמת - מעבר לפעולה הבאה
+  } else {
+    res.status(401).json({ message: 'Unauthorized' }); // שגיאת 401
+  }
+};</code></pre>
+
+      <h3>3. שמירת משוב חדש ב-Firestore (צד שרת – Express API):</h3>
+      <pre><code>app.post('/api/feedbacks', async (req, res) => {
+  try {
+    const { name, phone, issue, comment, rating } = req.body;
+    if (!rating) return res.status(400).json({ error: 'Rating is required' });
+
+    const newFeedback = {
+      name: name || 'אנונימי',
+      phone: phone || '',
+      issue: issue || 'כללי',
+      rating: Number(rating),
+      comment: comment || '',
+      date: new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' }),
+      createdAt: new Date().toISOString()
+    };
+
+    const docRef = await db.collection(FEEDBACKS_COLLECTION).add(newFeedback);
+    res.status(201).json({ message: 'Feedback saved successfully!', id: docRef.id });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to save feedback' });
+  }
+});</code></pre>
+    </div>
+
+    <!-- ==================== ביבליוגרפיה ==================== -->
+    <div class="page">
+      <h1 class="section-title">ביבליוגרפיה ומקורות מידע</h1>
+      
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 30px 0; text-align: center;">
+        <div style="padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <strong style="color: #61dafb;">React 19</strong><br>
+          <span style="font-size: 12px; color: #718096;">ספריית UI קומפוננטלית</span>
+        </div>
+        <div style="padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <strong style="color: #68a063;">Node.js & Express</strong><br>
+          <span style="font-size: 12px; color: #718096;">סביבת ריצה ושרת API</span>
+        </div>
+        <div style="padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <strong style="color: #f5820d;">Google Firebase</strong><br>
+          <span style="font-size: 12px; color: #718096;">מסד נתונים NoSQL בענן</span>
+        </div>
+        <div style="padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <strong style="color: #38bdf8;">Tailwind CSS 4</strong><br>
+          <span style="font-size: 12px; color: #718096;">מנוע עיצוב מודרני</span>
+        </div>
+        <div style="padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <strong style="color: #22c55e;">Recharts</strong><br>
+          <span style="font-size: 12px; color: #718096;">תרשימים וקטוריים ב-SVG</span>
+        </div>
+        <div style="padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <strong style="color: #bd34fe;">Vite</strong><br>
+          <span style="font-size: 12px; color: #718096;">כלי בנייה מהיר</span>
+        </div>
+      </div>
+
+      <ul style="margin-right: 25px; line-height: 2;">
+        <li><strong>React Official Documentation:</strong> <a href="https://react.dev" target="_blank">https://react.dev</a></li>
+        <li><strong>Google Cloud Firebase Firestore Admin SDK:</strong> <a href="https://firebase.google.com/docs/admin/setup" target="_blank">https://firebase.google.com/docs/admin/setup</a></li>
+        <li><strong>Express.js Web Framework:</strong> <a href="https://expressjs.com" target="_blank">https://expressjs.com</a></li>
+        <li><strong>Recharts Data Visualization Library:</strong> <a href="https://recharts.org" target="_blank">https://recharts.org</a></li>
+        <li><strong>Tailwind CSS Framework:</strong> <a href="https://tailwindcss.com" target="_blank">https://tailwindcss.com</a></li>
+        <li><strong>Mozilla Developer Network (MDN) Web Docs:</strong> <a href="https://developer.mozilla.org" target="_blank">https://developer.mozilla.org</a></li>
+      </ul>
+
+      <div style="margin-top: 50px; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 20px; color: #a0aec0; font-size: 13px;">
+        ספר פרויקט גמר הנדסאי תוכנה – מה"ט | Bashert Feedback © 2026
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
